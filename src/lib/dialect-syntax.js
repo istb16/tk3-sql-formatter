@@ -29,10 +29,10 @@
  * - `tripleQuotes`: `'''...'''` and `"""..."""` open a string that commonly
  *   runs over several lines (BigQuery).
  * - `dollar`: how a dollar-quoted string opens (`$$ ... $$`, `$tag$ ... $tag$`).
- *   Where a tag is allowed, its shape follows what sql-formatter actually
- *   accepts: in PostgreSQL and DuckDB a tag cannot start with a digit (`$1` is
- *   a parameter), in ClickHouse it can, and Snowflake takes no tag at all
- *   (`$name` is a variable).
+ *   The tag follows what sql-formatter actually accepts: ASCII word characters
+ *   only, and it may start with a digit. sql-formatter reads strings before
+ *   parameters and variables, so `$1$...$1$` is a string even where `$1` is a
+ *   parameter (PostgreSQL, DuckDB) or `$name` a variable (Snowflake).
  * - `brackets`: `[...]` is a quoted identifier, with `]]` standing for a
  *   literal `]` (SQLite, T-SQL).
  * - `nestedBlockComments`: a block comment opened inside a block comment must
@@ -47,7 +47,7 @@ const MYSQL_SYNTAX = {
   backslash: `'"`,
   rawPrefixes: { "'": ['B', 'X'] },
 };
-const TAGGED_DOLLAR = /^\$(?:[A-Za-z_\u0080-￿][\w\u0080-￿]*)?\$/;
+const TAGGED_DOLLAR = /^\$\w*\$/;
 /** Both quote characters taking the same raw prefixes. */
 const rawQuotes = (prefixes) => ({ "'": prefixes, '"': prefixes });
 const SYNTAX = {
@@ -66,8 +66,8 @@ const SYNTAX = {
   hive: { backslash: `'"` },
   spark: { backslash: `'"`, rawPrefixes: rawQuotes(['R', 'X']) },
   plsql: { qStrings: true },
-  clickhouse: { lineComments: HASH_COMMENTS, backslash: `'"`, dollar: /^\$\w*\$/ },
-  snowflake: { lineComments: ['--', '//'], backslash: "'", dollar: /^\$\$/ },
+  clickhouse: { lineComments: HASH_COMMENTS, backslash: `'"`, dollar: TAGGED_DOLLAR },
+  snowflake: { lineComments: ['--', '//'], backslash: "'", dollar: TAGGED_DOLLAR },
   postgresql: { eStrings: true, dollar: TAGGED_DOLLAR, nestedBlockComments: true },
   duckdb: { eStrings: true, dollar: TAGGED_DOLLAR, nestedBlockComments: true },
   sqlite: { brackets: true },

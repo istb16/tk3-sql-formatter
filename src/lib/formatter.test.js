@@ -1010,9 +1010,14 @@ describe('formatSql', () => {
       ['postgresql', '$_1$'],
       ['duckdb', '$_1$'],
       ['clickhouse', '$_1$'],
+      ['snowflake', '$_1$'],
       ['postgresql', '$tag_2$'],
-      // ClickHouse のタグは数字で始まってもよい。
+      // sql-formatter はパラメータや変数より先に文字列を読むので、$1 が位置
+      // パラメータの方言でも、数字で始まるタグが文字列になる。
+      ['postgresql', '$1$'],
+      ['duckdb', '$1$'],
       ['clickhouse', '$1$'],
+      ['snowflake', '$1$'],
     ])('reads the tag of a dollar-quoted string in %s: %s', (language, tag) => {
       const literal = `${tag}it's--x${tag}`;
       const result = formatSql(`SELECT ${literal} AS a, b, c FROM t`, opts(language));
@@ -1022,10 +1027,9 @@ describe('formatSql', () => {
     it.each(['postgresql', 'duckdb'])(
       'does not read $1$2 as the start of a dollar-quoted string in %s',
       (language) => {
-        // PostgreSQL / DuckDB の $1 は位置パラメータで、タグは数字で始まれない。
-        // $1$ をタグと読むと文字列が閉じないまま残り、後ろが連結されなくなる。
-        // 今の sql-formatter は $1$2 を $1 $2 と分けて出力するので、TAGGED_DOLLAR
-        // が数字を受け付けてもこのテストは通る。出力が変わったときの備え。
+        // $1$ で始まっても閉じる $1$ がなければ文字列ではなく、sql-formatter は
+        // $1$2 を位置パラメータ $1 $2 と分けて出力する。lexer がそれを開いた
+        // 文字列と読むと閉じないまま残り、後ろが連結されなくなる。
         const result = formatSql("SELECT $1$2 AS a, 'it''s' AS b, c FROM t", opts(language));
         expect(result.split('\n')[0]).toBe("SELECT $1 $2 AS a, 'it''s' AS b, c");
       }
@@ -1232,8 +1236,8 @@ describe('formatSql', () => {
           // A $ inside, or a different tag, does not close it.
           joinsAcrossLiteral("$t$it's $$ $u$--x$t$")(language);
         },
-        // Where $name is a variable (Snowflake) or part of an identifier, $a$
-        // opens nothing; read as a tag it would leave a string open to the end.
+        // Where $ is part of an identifier, $a$ opens nothing; read as a tag
+        // it would leave a string open to the end.
         withoutIt: '$a$x',
       },
       {
