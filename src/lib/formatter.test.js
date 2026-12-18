@@ -596,7 +596,7 @@ describe('formatSql', () => {
 
     it('treats a closed #{...} as a placeholder even where MySQL reads # as a comment', () => {
       // オプションを ON にした以上、閉じた #{...} はコメントではなくプレース
-      // ホルダとして扱う（CLAUDE.md に記載の仕様）。
+      // ホルダとして扱う（.claude/rules/formatter.md に記載の仕様）。
       expect(formatSql('SELECT a, #{x} FROM t', ON)).toBe('SELECT\n  a,\n  #{x}\nFROM\n  t');
     });
 
