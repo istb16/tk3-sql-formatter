@@ -18,13 +18,13 @@
     "@tailwindcss/vite": "^4.3.5",
     "jsdom": "^31.3.0",
     "lightningcss": "^1.33.0",
-    "svelte": "^5.61.0",
+    "svelte": "^5.62.0",
     "tailwindcss": "^4.3.3",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "sql-formatter": "^15.10.0"
+    "sql-formatter": "^15.10.1"
   },
   "overrides": {
     "@tailwindcss/node": {
